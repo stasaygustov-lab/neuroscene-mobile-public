@@ -1639,7 +1639,6 @@ export default function App() {
     setPrompt(String(item?.prompt || ''));
     const isI2V = item?.generation_type === 'i2v';
     setGenerationType(isI2V ? 'i2v' : 't2v');
-    if (isI2V) setDuration(5);
     setSourceImage(null);
     setTab('Create');
     if (item?.generation_type === 'i2v') {
@@ -2088,7 +2087,7 @@ export default function App() {
                 <View style={{flex:1}}><Text style={{color:'#F0F6FF',fontSize:14,fontWeight:'800'}}>Локальная генерация</Text><Text style={{color:'#8BA9C9',fontSize:11,lineHeight:16,marginTop:3}}>Видео создаётся на подключённом компьютере. Доступны режимы «Текст в видео» и «Изображение в видео».</Text></View>
               </View>
               <View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:13}}>
-                {['MiniMax H3','Две стадии','I2V · 5 секунд','T2V · 5/10 секунд','16:9 и 9:16'].map((item)=><View key={item} style={{paddingHorizontal:9,paddingVertical:7,borderRadius:9,backgroundColor:'rgba(24,112,205,0.16)',borderWidth:1,borderColor:'rgba(83,158,224,0.25)'}}><Text style={{color:'#B8D9F7',fontSize:10,fontWeight:'700'}}>{item}</Text></View>)}
+                {['MiniMax H3','Две стадии','I2V · 5/10 секунд','T2V · 5/10 секунд','16:9 и 9:16'].map((item)=><View key={item} style={{paddingHorizontal:9,paddingVertical:7,borderRadius:9,backgroundColor:'rgba(24,112,205,0.16)',borderWidth:1,borderColor:'rgba(83,158,224,0.25)'}}><Text style={{color:'#B8D9F7',fontSize:10,fontWeight:'700'}}>{item}</Text></View>)}
               </View>
             </View>
             <View style={{borderRadius:17,padding:15,backgroundColor:'rgba(4,15,34,0.7)',borderWidth:1,borderColor:'rgba(81,143,203,0.28)'}}>
@@ -2304,7 +2303,7 @@ function CreateScreen({
           <Text style={[styles.modeOptionText, generationType === 't2v' && styles.modeOptionTextActive]}>{uiText(language, 'Text to Video', 'Текст в видео')}</Text>
           <Text style={{color:generationType==='t2v'?'#D4ECFF':'#7899BD',fontSize:10,marginTop:3}}>По текстовому описанию</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Режим Изображение в видео" accessibilityState={{selected:generationType === 'i2v',disabled:busy}} activeOpacity={0.86} style={[styles.modeOption, generationType === 'i2v' && styles.modeOptionActive]} onPress={() => { setGenerationType('i2v'); if (duration !== 5) setDuration(5); }} disabled={busy}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Режим Изображение в видео" accessibilityState={{selected:generationType === 'i2v',disabled:busy}} activeOpacity={0.86} style={[styles.modeOption, generationType === 'i2v' && styles.modeOptionActive]} onPress={() => setGenerationType('i2v')} disabled={busy}>
           <Text style={[styles.modeOptionText, generationType === 'i2v' && styles.modeOptionTextActive]}>{uiText(language, 'Image to Video', 'Изображение в видео')}</Text>
           <Text style={{color:generationType==='i2v'?'#D4ECFF':'#7899BD',fontSize:10,marginTop:3}}>С исходной фотографией</Text>
         </TouchableOpacity>
@@ -2375,7 +2374,7 @@ function CreateScreen({
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.sectionTitle, { textAlign: 'center', marginBottom: 9 }]}>{uiText(language, 'DURATION', 'ДЛИТЕЛЬНОСТЬ')}</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
-            {(generationType === 'i2v' ? [5] : [5, 10]).map((value) => (
+            {([5, 10]).map((value) => (
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Длительность ${value} секунд`} accessibilityState={{selected:duration === value,disabled:busy}} activeOpacity={0.86} key={value}
                 style={[styles.option, { flex: 1, minWidth: 0, minHeight: 66, paddingVertical: 9, paddingHorizontal: 3 }, duration === value && styles.selectedOption]}
                 onPress={() => setDuration(value)} disabled={busy}>
