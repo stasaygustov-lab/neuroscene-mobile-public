@@ -38,4 +38,6 @@ jobs:
         run: |
           ! grep -q "Wan 2.2 TI2V 5B Turbo" App.tsx
           grep -q "MiniMax H3 · локально на ПК" App.tsx
-          grep -q "generationType === 'i2v' ? \[5\] : \[5, 10\]" App.tsx
+          grep -Fq "([5, 10]).map" App.tsx
+          grep -Fq "I2V · 5/10 секунд" App.tsx
+          ! grep -Fq "setDuration(5)" App.tsx
