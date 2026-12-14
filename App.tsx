@@ -1559,7 +1559,7 @@ export default function App() {
         form.append('prompt', cleanPrompt);
         form.append('duration', String(duration));
         form.append('aspect_ratio', ratio);
-        // Video generation is silent; audio is handled by the separate audio pipeline.
+        // MiniMax H3 I2V uses the model's native video-and-audio output.
         const extension = sourceImage.mimeType === 'image/png' ? 'png' : 'jpg';
         const imageFile = new ExpoFile(sourceImage.uri);
         form.append(
