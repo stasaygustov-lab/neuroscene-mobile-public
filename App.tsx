@@ -55,7 +55,7 @@ const PANEL = '#071A34';
 const MUTED = '#9CB9D8';
 const WHITE = '#FFFFFF';
 
-const APPROVED_WAN_PROMPT = "A young woman with short red hair in a beige linen dress walks through a crowded evening market, carrying a woven basket with fresh oranges in her right hand. She keeps looking straight ahead while lifting her left hand to brush hair from her face. Static camera at eye level, medium shot, shallow depth of field. Warm lantern light from stalls reflects on wet cobblestones, people pass by in the blurred background. She keeps her natural walking pace, dress and hair move with the wind, cinematic realistic style, stable consistent face throughout the shot.";
+const APPROVED_MINIMAX_H3_PROMPT = "A young woman with short red hair in a beige linen dress walks through a crowded evening market, carrying a woven basket with fresh oranges in her right hand. She keeps looking straight ahead while lifting her left hand to brush hair from her face. Static camera at eye level, medium shot, shallow depth of field. Warm lantern light from stalls reflects on wet cobblestones, people pass by in the blurred background. She keeps her natural walking pace, dress and hair move with the wind, cinematic realistic style, stable consistent face throughout the shot.";
 
 type Tab = 'Create' | 'Gallery' | 'Credits' | 'Profile';
 type Language = 'ru';
@@ -194,7 +194,7 @@ export default function App() {
   const [sourceImage, setSourceImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [duration, setDuration] = useState(5);
   const [ratio, setRatio] = useState('16:9');
-  const [prompt, setPrompt] = useState(APPROVED_WAN_PROMPT);
+  const [prompt, setPrompt] = useState(APPROVED_MINIMAX_H3_PROMPT);
   const [enhancedPrompt, setEnhancedPrompt] = useState('');
   const [promptEnhancing, setPromptEnhancing] = useState(false);
   const [authToken, setAuthToken] = useState<string | null>(null);
@@ -303,7 +303,7 @@ export default function App() {
     await SecureStore.setItemAsync(SESSION_STORAGE_KEY, data.access_token);
     setAuthToken(data.access_token);
     setAuthUser(data.user);
-    setPrompt(APPROVED_WAN_PROMPT);
+    setPrompt(APPROVED_MINIMAX_H3_PROMPT);
     setAuthPassword('');
     setAuthNotice('');
     setPendingEmail('');
@@ -1559,7 +1559,6 @@ export default function App() {
         form.append('prompt', cleanPrompt);
         form.append('duration', String(duration));
         form.append('aspect_ratio', ratio);
-        // The backend selects the configured local Wan 2.2 workflow.
         // Video generation is silent; audio is handled by the separate audio pipeline.
         const extension = sourceImage.mimeType === 'image/png' ? 'png' : 'jpg';
         const imageFile = new ExpoFile(sourceImage.uri);
@@ -1638,7 +1637,9 @@ export default function App() {
 
   const regenerateFromGallery = (item: any) => {
     setPrompt(String(item?.prompt || ''));
-    setGenerationType(item?.generation_type === 'i2v' ? 'i2v' : 't2v');
+    const isI2V = item?.generation_type === 'i2v';
+    setGenerationType(isI2V ? 'i2v' : 't2v');
+    if (isI2V) setDuration(5);
     setSourceImage(null);
     setTab('Create');
     if (item?.generation_type === 'i2v') {
@@ -2087,7 +2088,7 @@ export default function App() {
                 <View style={{flex:1}}><Text style={{color:'#F0F6FF',fontSize:14,fontWeight:'800'}}>Локальная генерация</Text><Text style={{color:'#8BA9C9',fontSize:11,lineHeight:16,marginTop:3}}>Видео создаётся на подключённом компьютере. Доступны режимы «Текст в видео» и «Изображение в видео».</Text></View>
               </View>
               <View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:13}}>
-                {['Wan 2.2 TI2V 5B Turbo','720p','5 или 10 секунд','16:9 и 9:16'].map((item)=><View key={item} style={{paddingHorizontal:9,paddingVertical:7,borderRadius:9,backgroundColor:'rgba(24,112,205,0.16)',borderWidth:1,borderColor:'rgba(83,158,224,0.25)'}}><Text style={{color:'#B8D9F7',fontSize:10,fontWeight:'700'}}>{item}</Text></View>)}
+                {['MiniMax H3','Две стадии','I2V · 5 секунд','T2V · 5/10 секунд','16:9 и 9:16'].map((item)=><View key={item} style={{paddingHorizontal:9,paddingVertical:7,borderRadius:9,backgroundColor:'rgba(24,112,205,0.16)',borderWidth:1,borderColor:'rgba(83,158,224,0.25)'}}><Text style={{color:'#B8D9F7',fontSize:10,fontWeight:'700'}}>{item}</Text></View>)}
               </View>
             </View>
             <View style={{borderRadius:17,padding:15,backgroundColor:'rgba(4,15,34,0.7)',borderWidth:1,borderColor:'rgba(81,143,203,0.28)'}}>
@@ -2292,7 +2293,7 @@ function CreateScreen({
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11,paddingHorizontal:3}}>
         <View style={{flex:1}}>
           <Text style={{color:'#8FCBFF',fontSize:10,fontWeight:'900',letterSpacing:1.1}}>ВИДЕО ДЛЯ ТВОЕЙ ИДЕИ</Text>
-          <Text style={{color:'#7F9FBE',fontSize:11,marginTop:3}}>Wan 2.2 TI2V 5B Turbo · локально на ПК</Text>
+          <Text style={{color:'#7F9FBE',fontSize:11,marginTop:3}}>MiniMax H3 · локально на ПК</Text>
         </View>
         <View style={{paddingHorizontal:10,paddingVertical:7,borderRadius:10,backgroundColor:'rgba(18,91,160,0.22)',borderWidth:1,borderColor:'rgba(91,171,231,0.3)'}}>
           <Text style={{color:'#B9DFFF',fontSize:10,fontWeight:'800'}}>{creditsLoading?'Баланс …':creditsBalance===null?'Баланс —':creditsBalance.toLocaleString('ru-RU')+' ✦'}</Text>
@@ -2303,7 +2304,7 @@ function CreateScreen({
           <Text style={[styles.modeOptionText, generationType === 't2v' && styles.modeOptionTextActive]}>{uiText(language, 'Text to Video', 'Текст в видео')}</Text>
           <Text style={{color:generationType==='t2v'?'#D4ECFF':'#7899BD',fontSize:10,marginTop:3}}>По текстовому описанию</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Режим Изображение в видео" accessibilityState={{selected:generationType === 'i2v',disabled:busy}} activeOpacity={0.86} style={[styles.modeOption, generationType === 'i2v' && styles.modeOptionActive]} onPress={() => setGenerationType('i2v')} disabled={busy}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Режим Изображение в видео" accessibilityState={{selected:generationType === 'i2v',disabled:busy}} activeOpacity={0.86} style={[styles.modeOption, generationType === 'i2v' && styles.modeOptionActive]} onPress={() => { setGenerationType('i2v'); if (duration !== 5) setDuration(5); }} disabled={busy}>
           <Text style={[styles.modeOptionText, generationType === 'i2v' && styles.modeOptionTextActive]}>{uiText(language, 'Image to Video', 'Изображение в видео')}</Text>
           <Text style={{color:generationType==='i2v'?'#D4ECFF':'#7899BD',fontSize:10,marginTop:3}}>С исходной фотографией</Text>
         </TouchableOpacity>
@@ -2374,7 +2375,7 @@ function CreateScreen({
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.sectionTitle, { textAlign: 'center', marginBottom: 9 }]}>{uiText(language, 'DURATION', 'ДЛИТЕЛЬНОСТЬ')}</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
-            {[5, 10].map((value) => (
+            {(generationType === 'i2v' ? [5] : [5, 10]).map((value) => (
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Длительность ${value} секунд`} accessibilityState={{selected:duration === value,disabled:busy}} activeOpacity={0.86} key={value}
                 style={[styles.option, { flex: 1, minWidth: 0, minHeight: 66, paddingVertical: 9, paddingHorizontal: 3 }, duration === value && styles.selectedOption]}
                 onPress={() => setDuration(value)} disabled={busy}>
