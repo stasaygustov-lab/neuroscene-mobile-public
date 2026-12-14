@@ -3,7 +3,7 @@ name: NeuroScene Android APK and UI smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [main, ui/full-screen-rebuild-html-reference]
   pull_request:
   workflow_dispatch:
 
