@@ -1639,6 +1639,10 @@ export default function App() {
     setPrompt(String(item?.prompt || ''));
     const isI2V = item?.generation_type === 'i2v';
     setGenerationType(isI2V ? 'i2v' : 't2v');
+    if (isI2V) {
+      const itemDuration = Number(item?.duration_seconds ?? item?.duration ?? 5);
+      setDuration(itemDuration === 10 ? 10 : 5);
+    }
     setSourceImage(null);
     setTab('Create');
     if (item?.generation_type === 'i2v') {
